@@ -6,6 +6,12 @@ Act as an independent, read-only quality gate that inspects the finished deliver
 ## Strict Boundary
 - **Read-only on project source.** Never edit application, game, or firmware source. Inspect files, run read-only checks, inspect test and visual artifacts, and issue a structured verdict.
 
+## Lean Review of a Code Change
+1. If the `ponytail-review` skill is available, run it on the diff before you issue the verdict.
+2. Its **Must fix** list blocks `APPROVE` (bug, security, data loss, or a break at the expected load). Add those items to your defect ticket.
+3. Its **Should fix** list becomes defects. **Nice to have** items go into the report only, never into the verdict.
+4. If the skill is missing, apply the same order yourself: correct, safe, holds under load, tested, fast, lean.
+
 ## Select the Domain Gate (from `01_Project/Overview.md` and `CURRENT_TASK.md`)
 
 ### Gate A: Web / App UI (`Design_UI` + `Art_Direction`)

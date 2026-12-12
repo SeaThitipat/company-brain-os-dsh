@@ -8,7 +8,7 @@ Read these rules before you start any task. Harness operations in `ALLCAPS` are 
    2. Files you will touch
    3. What you will NOT touch
 3. **Flexible tier skipping.** For small non-UI fixes in `Active` mode, the human may skip Tier 1 or Tier 2 and work directly. Any UI/HUD change still needs the `HUMAN_GATE` unless the human explicitly waives it in chat.
-4. **Ponytail first.** Build the smallest complete solution that works. Never add extra features, abstractions, or files nobody asked for.
+4. **Ponytail first.** Build the smallest complete solution that works. Before writing code, climb the ladder: does it need to exist -> already in the codebase -> standard library -> platform feature -> installed dependency -> one line -> the minimum that works. Never cut validation at trust boundaries, error handling that prevents data loss, security, or accessibility. A deferred limit gets a `shortcut: <limit>, <when to upgrade>` comment. Skill scope: only **Tier 3 workers** load `ponytail`; only **Tier 2.5 review** loads `ponytail-review`. Tier 1 and Tier 2 do not load either skill.
 5. **Bounded extra fixes.** You may fix a small nearby bug or install a needed package **only** if the current task cannot pass without it. Keep it to 1–2 extra files and never touch another worker's files.
 6. **Token and loop guardrail.** Stop after **3 failed tries** on the same error, or **15 steps** total. Report the exact blocker and the checkpoint ref instead of guessing.
 7. **Branch safety.** Always work on a feature branch. Never edit `main` directly during an autonomous run.

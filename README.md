@@ -153,4 +153,9 @@ Run it before every push. That check is what keeps future edits from breaking on
 
 Original concept and Antigravity edition: [SeaThitipat/company-brain-os](https://github.com/SeaThitipat/company-brain-os).
 
-Bundled optional skills (`grill-me`, `grilling`, `diagnosing-bugs`): [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock. See `templates/skills/LICENSE` and `templates/skills/ATTRIBUTION.md`.
+Bundled optional skills:
+
+1. `grill-me`, `grilling`, `diagnosing-bugs` — [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock. See `templates/skills/LICENSE`.
+2. `ponytail`, `ponytail-review` — [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail), MIT License, Copyright (c) 2026 DietrichGebert. See `templates/skills/LICENSE-ponytail`.
+
+Attribution for both sets: `templates/skills/ATTRIBUTION.md`. Rule 4 (Ponytail first) applies to every seat; the skills load only for Tier 3 workers and Tier 2.5 review.
