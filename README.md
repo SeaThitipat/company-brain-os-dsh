@@ -1,78 +1,149 @@
-# Company Brain OS (`company-brain-os`)
+# Company Brain OS — harness-neutral edition
 
 Portable, project-agnostic multi-agent operating system (`Brain~/`) for **Web**, **Game (`Roblox` & `Unity`)**, **Hardware/MCU**, and **Research** projects.
 
-- **Company Core (`00_Company_Rules/` + `Playbooks/`):** Reusable **Tier 1–3** hierarchy (`Director -> Lead -> Swarm Workers + Tier 2.5 Review -> Tier 1 Harness Chat Summary`), SOPs, and plug-in department playbooks.
-- **Project Cartridge (`01_Project/`):** Project-specific overview, stack adapter (`PROJECT_STACK.md`), and enabled departments.
-- **Memory, Logs & QA (`04_Logs/`, `05_Diagrams/`, `06_Tools/`):** `04_Logs/` stores dated Progress & Study Logs written by Tier 1 for future reference, `05_Diagrams/` stores Archify/Mermaid diagrams, and `06_Tools/visual-review.template.mjs` provides portable Playwright + `@axe-core/playwright` visual QA for Web/App UI projects.
+This edition is built for **open-source agent harnesses**. The rules never name a product, a model, or a tool. One small **harness binding** maps the operations to the harness you actually use.
 
-## Quick Start (Windows PowerShell — Fresh Install)
+| Harness | Binding file | Status |
+| :--- | :--- | :--- |
+| **DeepSeek Harness (DSH)** | `harness/dsh.md` | `stable` |
+| **opencode** | `harness/opencode.md` | `preview` — placeholders only |
 
-Run these commands inside the **specific project folder** where you want `Brain~/` installed (for example, `studio-app/`, not a parent folder holding multiple unrelated repos):
+> Looking for the Google Antigravity edition? It lives, unchanged, at [SeaThitipat/company-brain-os](https://github.com/SeaThitipat/company-brain-os).
+
+## What you get
+
+- **Company Core (`00_Company_Rules/` + `Playbooks/`):** the reusable **Tier 1–3** hierarchy (`Director -> Lead -> Swarm Workers + Tier 2.5 Review -> Tier 1 chat summary`), SOPs, and plug-in department playbooks.
+- **Harness binding (`00_Company_Rules/HARNESS.md`):** the installed copy of `harness/<name>.md`. It is the only file that names tools, models, and commands.
+- **Project Cartridge (`01_Project/`):** project overview, stack adapter (`PROJECT_STACK.md`), and enabled departments.
+- **Memory, Logs & QA (`04_Logs/`, `05_Diagrams/`, `06_Tools/`):** dated progress and study logs, diagrams, and portable Playwright + axe visual QA for Web/App UI projects.
+
+## Quick start (Windows PowerShell)
+
+Run this inside the **project folder** where you want `Brain~/` installed:
 
 ```powershell
-# 1. Clone temporarily into your project root
-git clone --depth 1 https://github.com/SeaThitipat/company-brain-os.git _tmp_brain
+# 1. Clone this repo somewhere temporary
+git clone --depth 1 https://github.com/SeaThitipat/company-brain-os-dsh.git _tmp_brain
 
-# 2. Initialize Brain~ for your exact project type (replace -Type with your project kind):
-#    web | game-roblox | game-unity | mcu | research | all
-powershell -ExecutionPolicy Bypass -File _tmp_brain/scripts/init-project.ps1 -Type web -Target .
+# 2. Install the cartridge (choose -Type and -Harness)
+#    -Type:    web | game-roblox | game-unity | mcu | research | all
+#    -Harness: dsh | opencode
+powershell -ExecutionPolicy Bypass -File _tmp_brain/scripts/init-project.ps1 -Type game-unity -Harness dsh -Target .
 
-# 3. Remove the temporary clone so nothing extra stays on disk
+# 3. Remove the temporary clone
 Remove-Item -Recurse -Force _tmp_brain
 ```
 
-### How Step 2 Works (`init-project.ps1`)
+The installer:
 
-`powershell -ExecutionPolicy Bypass -File _tmp_brain/scripts/init-project.ps1 -Type <type> -Target .`
+1. Copies `Brain~/` into `<current-dir>\Brain~`.
+2. Prunes playbooks, department templates, and tools that do not apply to `-Type`.
+3. Installs `harness/<name>.md` as `Brain~/00_Company_Rules/HARNESS.md`.
+4. Writes a small root `AGENTS.md` shim so the harness auto-loads the protocol. An existing `AGENTS.md` that this installer did not write is **left unchanged**.
+5. Runs `scripts/check-harness.ps1` and stops on any missing operation or leftover harness-specific text.
 
-1. **`-ExecutionPolicy Bypass`**: Runs the local setup script for this single command without permanently changing your Windows PowerShell policy.
-2. **`-Target .`**: Installs `Brain~/` inside the **current working directory** (`.`), creating `<current-dir>\Brain~`. If `Brain~/` already exists there, it stops safely instead of overwriting your project config.
-3. **`-Type <type>`**: Copies `Brain~/` and automatically **prunes** Playbooks, Department templates, and tools that do not apply to that project:
+Useful switches:
 
-| `-Type` | Kept Playbooks & Departments | Kept Tools (`06_Tools/`) | Pruned (Removed) |
-| :--- | :--- | :--- | :--- |
-| `web` | `Art_Direction`, `Design_UI`, `Research` | `visual-review.template.mjs` | Roblox, Unity, MCU |
-| `game-roblox` | `Art_Direction`, `Design_UI`, `Research`, `Game_Roblox` | *(none)* | Unity, MCU, `visual-review.template.mjs` |
-| `game-unity` | `Art_Direction`, `Design_UI`, `Research`, `Game_Unity` | *(none)* | Roblox, MCU, `visual-review.template.mjs` |
-| `mcu` | `Research`, `Hardware_MCU` | *(none)* | Art_Direction, Design_UI, Roblox, Unity, `visual-review.template.mjs` |
-| `research` | `Research` | *(none)* | Art_Direction, Design_UI, Roblox, Unity, MCU, `visual-review.template.mjs` |
-| `all` | All playbooks & departments | `visual-review.template.mjs` | *(none)* |
-
-> **What `init-project.ps1` does NOT install:** It only sets up the `Brain~/` markdown rules, templates, and folder structure. Project runtime packages (`@playwright/test`, `@axe-core/playwright`) and external skills/MCPs (`ui-ux-pro-max`, `Rojo`, `unity-open-mcp`) are installed separately per `01_Project/PROJECT_STACK.md` only when your project uses them.
-
-## Syncing Core Updates Into an Existing Project (`-UpdateCore`)
-
-When `company-brain-os` receives rule or playbook updates, sync `AGENTS.md`, `00_Company_Rules/`, and `06_Tools/` into an existing project **without overwriting** your `01_Project/`, `02_Tasks/`, `03_Reports/`, `04_Logs/`, or `05_Diagrams/`:
-
-```powershell
-git clone --depth 1 https://github.com/SeaThitipat/company-brain-os.git _tmp_brain
-powershell -ExecutionPolicy Bypass -File _tmp_brain/scripts/init-project.ps1 -Type web -Target . -UpdateCore
-Remove-Item -Recurse -Force _tmp_brain
-```
-
-## Enabled Department Playbooks
-
-| Playbook | Use When |
+| Switch | Meaning |
 | :--- | :--- |
-| `ART_DIRECTION_PLAYBOOK.md` | Defining Theme, Mood, Palette, Typography, and Liveliness Dials (`Web`, `Roblox`, or `Unity`) |
-| `DESIGN_UI_PLAYBOOK.md` | Any Web/App UI work — enforces mandatory **3-Concept Visual Gate**, Visual Glossary for non-designers, framework-agnostic CSS tokens, `ui-ux-pro-max`, `antislop`, and Playwright + Axe QA |
-| `GAME_ROBLOX_PLAYBOOK.md` | Roblox Studio games — **Rojo mandatory for `.luau`** + `Roblox_Studio` MCP for playtest/console/3D scenes, Server-Authoritative security, `--!strict`, DataStore `UpdateAsync`, and Roblox Game UI/HUD Gate |
-| `GAME_UNITY_PLAYBOOK.md` | Unity games — selectable **`Indie`** (3-Layer + `.asmdef` + EditMode Tests) vs **`Jam`** (rapid MonoBehaviour) modes, Zero-GC hot paths, `unity-open-mcp` API verification/playtest gates, and Unity UI/HUD Gate |
-| `RESEARCH_PLAYBOOK.md` | Market, technical, or academic research with Tier 1–3 citation rules |
-| `HARDWARE_MCU_PLAYBOOK.md` | Embedded firmware, wiring/pinout tables, and hardware verification |
-| *(Future)* `GAME_UNREAL_PLAYBOOK.md` | Reserved for Unreal Engine projects |
+| `-UpdateCore` | Sync `AGENTS.md`, `00_Company_Rules/`, `06_Tools/`, and `HARNESS.md` into an existing install. Keeps `01_Project/`, `02_Tasks/`, `03_Reports/`, `04_Logs/`, `05_Diagrams/`. |
+| `-NoRootShim` | Do not write the root `AGENTS.md`. |
+| `-AllowPreview` | Install a `preview` harness. |
+| `-SkipCheck` | Skip the harness check (not recommended). |
 
-## Execution Modes (`Active` vs `Auto`) & Reporting
-- **`Active` Mode (Interactive Co-Dev with Human):** Human + AI co-develop live; **3-Concept Visual Gate** is mandatory for every UI/HUD change, plus fast Human-as-Playtester Game Feel loops.
-- **`Auto` Mode (Full Auto / Overnight / `/goal`):**
-  - **Mandatory Pre-Auto Checkpoint first** (Git commit checkpoint + `unity_open_mcp_checkpoint_create` for Unity OR `save_place` for Roblox).
-  - **Full Bypass UI Gate:** Builds UI directly from `Art_Direction.md` + `antislop` + `ui-ux-pro-max` without waiting mid-run.
-  - **Parallel Code, Serial Engine:** Swarm parallelizes pure code (`Rojo .luau` / `Unity Core/ C#` / `Web`), while Tier 2 Lead runs live Engine Editor calls (`unity-open-mcp` / `Roblox_Studio` MCP) serially before Tier 2.5 Review and `MORNING_REPORT.md`.
-- **End-of-Run Summary & Study Log (Tier 1 Director):** After Tier 2 writes `03_Reports/MORNING_REPORT.md`, Tier 1 summarizes **everything accomplished** directly in the harness chat and archives a dated Progress & Study Log in `04_Logs/<YYYY-MM-DD>.md`.
+## Syncing core updates
 
-## Next Steps After Init
-1. Fill `Brain~/01_Project/Overview.md` and `Brain~/01_Project/PROJECT_STACK.md`.
-2. Fill enabled files in `Brain~/01_Project/Departments/` (e.g. `Art_Direction.md` + `Design_UI.md`, or `Game_Roblox.md` / `Game_Unity.md`).
-3. Add `Brain~/` and `.visual-review/` to your project `.gitignore` if you want local-only agent memory.
-4. Prompt your AI agent: *"Read `Brain~/AGENTS.md` and take the Tier 1 Director (or Tier 2 Lead) seat."*
+```powershell
+git clone --depth 1 https://github.com/SeaThitipat/company-brain-os-dsh.git _tmp_brain
+powershell -ExecutionPolicy Bypass -File _tmp_brain/scripts/init-project.ps1 -Type game-unity -Harness dsh -Target . -UpdateCore
+Remove-Item -Recurse -Force _tmp_brain
+```
+
+## Structure
+
+```
+Brain~/
+  AGENTS.md                    neutral boot protocol
+  00_Company_Rules/
+    OPERATING_RULES.md         rules 1–13
+    EMPLOYEE_ROSTER.md         seats and requirements
+    DIRECTOR_ROLE.md           Tier 1
+    LEAD_ROLE.md               Tier 2
+    REVIEWER_ROLE.md           Tier 2.5
+    WORKER_ROLE.md             Tier 3
+    TEMPLATES.md               ticket / report / study-log templates
+    Playbooks/                 domain playbooks (art, UI, engines, research, MCU)
+  01_Project/                  project cartridge
+  02_Tasks/ 03_Reports/ 04_Logs/ 05_Diagrams/ 06_Tools/
+harness/
+  dsh.md  opencode.md  README.md
+scripts/
+  init-project.ps1  check-harness.ps1
+```
+
+## How harness bindings work
+
+Rules and playbooks call **operations**. `HARNESS.md` maps each one to the real tool, model, or command.
+
+| Operation | Meaning |
+| :--- | :--- |
+| `SPAWN_WORKER` | Start one parallel worker for one slice |
+| `SPAWN_REVIEWER` | Start the independent Tier 2.5 reviewer |
+| `BOARD` | Where tickets and results live |
+| `WORKSPACE` | The folder model and the file-ownership rule |
+| `CHECKPOINT` | The pre-Auto rollback point |
+| `COMPILE` | Compile the project and read real errors |
+| `TEST` | Run the automated tests |
+| `PLAYTEST` | Run the game and inspect behavior |
+| `EDIT_ASSET` | Edit scenes, prefabs, or assets safely |
+| `HUMAN_GATE` | The 3-Concept Visual Gate with the human |
+| `GOAL` | The long unattended run |
+| `SKILLS` | Skill discovery and the optional-skill rule |
+
+If an operation is missing, the agent **stops and reports** instead of guessing a tool name.
+
+### Add a harness
+
+1. Copy `harness/opencode.md` to `harness/<name>.md`.
+2. Replace every `UNKNOWN` value. Fill all 12 operations.
+3. Add `<name>` to the `ValidateSet` of `-Harness` in `scripts/init-project.ps1`.
+4. Run `scripts/check-harness.ps1 -Harness <name>` until it passes.
+5. Install into a throwaway folder, read one rule file as the agent would, then set `status: stable`.
+
+## Enabled department playbooks
+
+| Playbook | Use when |
+| :--- | :--- |
+| `ART_DIRECTION_PLAYBOOK.md` | Defining theme, mood, palette, typography, and liveliness dials |
+| `DESIGN_UI_PLAYBOOK.md` | Web/App UI work — the 3-Concept Visual Gate, design tokens, and Playwright + axe QA |
+| `GAME_ROBLOX_PLAYBOOK.md` | Roblox games — Rojo, server-authoritative security, `--!strict`, DataStore, UI gate |
+| `GAME_UNITY_PLAYBOOK.md` | Unity games — `Indie` vs `Jam` mode, zero-GC hot paths, engine gates, UI gate |
+| `RESEARCH_PLAYBOOK.md` | Market, technical, or academic research with citation rules |
+| `HARDWARE_MCU_PLAYBOOK.md` | Embedded firmware, pin maps, and hardware verification |
+
+## Execution modes
+
+- **`Active`** (interactive co-dev): the human and the agent work together. The `HUMAN_GATE` is mandatory for every UI/HUD change, plus fast human playtest loops.
+- **`Auto`** (full auto / overnight / `GOAL`):
+  1. `CHECKPOINT` first (non-negotiable).
+  2. Bypass the interactive UI gate using `Art_Direction.md` plus the anti-slop rules.
+  3. **Parallel code, serial engine:** workers edit pure code in parallel; Tier 2 runs every live editor operation in one serial queue.
+  4. End with `03_Reports/MORNING_REPORT.md` and a Tier 1 chat summary plus a `04_Logs/` study entry.
+
+## Verify the repo itself
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/check-harness.ps1
+```
+
+It fails if:
+
+1. A harness binding is missing one of the 12 operations.
+2. The neutral core (`Brain~/`) leaks a harness-specific string (a product name, a model ID, an MCP tool name, or a workspace mode).
+
+Run it before every push. That check is what keeps future edits from breaking one harness while fixing another.
+
+## Credit
+
+Original concept and Antigravity edition: [SeaThitipat/company-brain-os](https://github.com/SeaThitipat/company-brain-os).

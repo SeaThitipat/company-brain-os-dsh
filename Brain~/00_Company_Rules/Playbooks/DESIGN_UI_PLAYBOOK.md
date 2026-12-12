@@ -1,12 +1,14 @@
 # Playbook: Design & UI (`Design_UI`)
 
 > Project-agnostic, framework-agnostic workflow for **zero-slop, professional UI** where the **user controls Theme & Feeling** and approves visual concepts before production.
+>
+> Named skills (`ui-ux-pro-max`, `modern-web-guidance`, `antislop` suite) are optional. If one is not in your catalog, use the inline rules in this playbook and say the skill was missing.
 
 ---
 
 ## Hard Gate Rule (`Active` vs `Auto`)
-- **`Active` Mode (Interactive Co-Dev):** **EVERY UI task (small or large) MUST complete Step 3 (3-Concept Visual Gate + User Approval) BEFORE Tier 3 Production Swarm begins.** *(Only skip if the human explicitly waives it in chat.)*
-- **`Auto` Mode (`Full Bypass in Auto`):** Create a **Mandatory Pre-Auto Checkpoint** first (`OPERATING_RULES.md` #12), then bypass the interactive Step 3 pause—generate UI directly from `Art_Direction.md` + `ui-ux-pro-max` + `antislop`, and verify every viewport/theme via Step 6 + Tier 2.5 Review Agent.
+- **`Active` Mode (Interactive Co-Dev):** **EVERY UI task (small or large) MUST complete Step 3 (`HUMAN_GATE` + user approval) BEFORE Tier 3 production workers begin.** *(Only skip if the human explicitly waives it in chat.)*
+- **`Auto` Mode (`Full Bypass in Auto`):** Run `CHECKPOINT` first (`OPERATING_RULES.md` #12), then bypass the interactive Step 3 pause — generate UI directly from `Art_Direction.md` plus the anti-slop rules, and verify every viewport and theme via Step 6 plus Tier 2.5 Review.
 
 ---
 
@@ -40,7 +42,7 @@
 *Do NOT start Production coding until the user explicitly approves a final concept PNG.*
 
 1. **Stage 3.1 — Mood Discovery (Hybrid B, ONLY when user cannot picture the look/feel yet):**
-   - Use `mobbin_mobbin` (`search_screens`) for real-world UI benchmarks + `image-generator` for **3 distinct mood visuals**.
+   - Use the reference libraries in `01_Project/Departments/Design_UI.md` (and a screen-reference MCP, if one is mounted) for real-world benchmarks. Make **3 distinct mood visuals**.
    - User points to the mood they like -> extract palette, typography, and dials into `Art_Direction.md` and `tokens.css`.
 2. **Stage 3.2 — 3 Live HTML/CSS Prototypes + Playwright PNGs (Core Loop A):**
    - Build 3 lightweight HTML/CSS concept screens using the locked tokens and capture PNGs (`concept-1.png`, `concept-2.png`, `concept-3.png` in `.visual-review/concepts/`) with **`① ② ③` visual callout markers** on key areas.
@@ -60,15 +62,15 @@
    - Converge cleanly: **Round 1 (Layout) -> Round 2 (Color/Type) -> Round 3 (Micro-details)**, always offering a *Wildcard Escape Hatch* if needed.
    - Save the final user-approved screenshot as `.visual-review/concepts/approved-concept.png`.
 
-### Step 4 — Lock Shared Tokens & Primitives (Before Swarm)
+### Step 4 — Lock Shared Tokens & Primitives (Before Workers)
 1. Lock `tokens.json` / `tokens.css` (`[data-theme]`, `[data-feeling]`), shared TypeScript contracts, and headless accessible primitives.
 2. **Worker Rule:** Zero hardcoded hex values or arbitrary pixel hacks in components.
 
 ### Step 5 — Parallel Production Build
-1. Tier 3 Swarm Workers (`workspace: "share"`) implement non-overlapping slices from `02_Tasks/CURRENT_TASK.md`.
+1. Tier 3 workers (`SPAWN_WORKER` + `WORKSPACE`) implement non-overlapping slices from `02_Tasks/CURRENT_TASK.md`.
 2. Every UI worker MUST:
-   - Run `modern-web-guidance` first for HTML/CSS/DOM/dialog/form tasks.
-   - Build with `antislop` (`During` mode) + `antislop-ui` + `antislop-human` + `antislop-layoutmobile` + `antislop-copywriting`.
+   - Run `modern-web-guidance` first for HTML/CSS/DOM/dialog/form tasks (if installed).
+   - Build with the anti-slop rules (`antislop` suite if installed, otherwise the inline quality gate in `01_Project/Departments/Design_UI.md`).
    - Include real Empty / Loading / Error states (`R-27`), keyboard accessibility (`R-32`), `>= 44px` tap targets, and zero fake data (`R-17`, `R-18`, `R-36`, `R-38`).
 
 ### Step 6 — Automated + Vision QA Gate

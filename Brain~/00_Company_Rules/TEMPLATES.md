@@ -10,11 +10,11 @@
 # Task: <Short Feature Title>
 - **Department:** <Design_UI | Art_Direction | Game_Roblox | Game_Unity | Research | Hardware_MCU | App-Specific>
 - **Execution Mode:** <Active | Auto>
-- **Pre-Auto Checkpoint:** <git-sha + unity-checkpoint / studio-save_place | N/A (Active Mode)>
+- **Pre-Auto Checkpoint:** <git-sha | N/A (Active Mode)>
 - **Design Gate Status:** <APPROVED (<concept-path.png>) | BYPASSED (Auto Mode) | N/A (Non-UI Task)>
 - **Branch:** <e.g. feat/frontend-ui>
-- **Coordinator:** Tier 2 Lead (Gemini 4 Hydrogen High)
-- **Workers:** Tier 3 Swarm (Gemini 4 Hydrogen Medium, workspace: share)
+- **Coordinator:** Tier 2 Lead (main session)
+- **Workers:** Tier 3 parallel workers (route: `HARNESS.md`, non-overlapping files)
 
 ## 3-Point Preview
 1. **Goal:** <1 sentence describing what this change achieves>
@@ -22,12 +22,12 @@
 3. **Will NOT Touch:** <other folders/departments>
 
 ## Parallel Worker Slices
-### Slice A — `<worker-name>` (`gemini-4-hydrogen-medium`)
+### Slice A — `<worker-name>`
 1. **Owns Files:** `<exact file paths>`
 2. **Acceptance Criteria:**
    1. <Specific verifiable behavior>
 
-### Slice B — `<worker-name>` (`gemini-4-hydrogen-medium`)
+### Slice B — `<worker-name>`
 1. **Owns Files:** `<exact file paths>`
 2. **Acceptance Criteria:**
    1. <Specific verifiable behavior>
@@ -48,7 +48,7 @@
 # Morning Report — <YYYY-MM-DD>
 - **Task:** <Task Title>
 - **Execution Mode:** <Active | Auto>
-- **Pre-Auto Checkpoint (Rollback Ref):** <git-sha / unity-checkpoint / studio-save_place | N/A>
+- **Pre-Auto Checkpoint (Rollback Ref):** <git-sha | N/A>
 - **Branch:** <Branch Name>
 - **Status:** <DONE | PARTIAL | BLOCKED>
 

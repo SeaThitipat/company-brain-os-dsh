@@ -1,6 +1,6 @@
 # Playbook: Unity Game Engineering (`Game_Unity`)
 
-> Grounded in Official Unity Documentation (`docs.unity3d.com`) and integrated with **`unity-open-mcp`**.
+> Grounded in Official Unity Documentation (`docs.unity3d.com`). Engine access is abstracted: `COMPILE`, `TEST`, `PLAYTEST`, `EDIT_ASSET`, and `CHECKPOINT` are defined in `00_Company_Rules/HARNESS.md`.
 > Supports **two selectable modes** per project (`Indie` vs `Jam`), configured in `01_Project/Departments/Game_Unity.md`.
 
 ---
@@ -18,7 +18,7 @@
 
 ### Mode B: `Jam` (Lightweight MonoBehaviour-First — 1–3 Day Prototypes / Game Jams)
 1. Write direct, clean, well-named `MonoBehaviour` components without mandatory `.asmdef` splits or Pure C# extraction overhead when speed is critical.
-2. Still keep serialized config fields cleanly grouped (`[Header(...)]`, `[SerializeField]`), validate Nulls safely, and keep `unity-open-mcp` compile & playtest checks active so the build never breaks before submission.
+2. Still keep serialized config fields cleanly grouped (`[Header(...)]`, `[SerializeField]`), validate Nulls safely, and keep the `COMPILE` and `PLAYTEST` checks active so the build never breaks before submission.
 
 ### Future Scale-Up Notes (Optional — Do NOT Enable by Default)
 - For large multi-year / studio-scale Unity projects later, `Indie` mode can optionally adopt a DI container (`VContainer` / `Zenject`), `Addressables` for memory-budgeted streaming, and `UniTask` for zero-alloc async workflows.
@@ -34,38 +34,37 @@
 
 ---
 
-## 3. `unity-open-mcp` Verification, Safe Mutation & Playtest Workflow
-1. **Reflect Before Writing C# (No Hallucinated APIs):**
-   - Call `unity_open_mcp_manage_tools(action="activate_for", intent="...")` or `unity_open_mcp_capabilities`.
-   - Run `search_assets` -> `unity_open_mcp_find_members` -> `type_schema` against the *actual* installed Unity version and packages (URP/HDRP, Input System, Cinemachine, NavMesh, shaders) before writing C#.
-2. **Safe Scene & Asset Edits (`Mutate -> Gate -> Fix`):**
-   - Prefer typed MCP edits; **never manually edit open/dirty `.unity` or `.prefab` YAML** on disk while the Unity Editor is open.
-   - Provide non-empty `paths_hint` on mutating calls; read inline `logs[]` and `gate.delta` immediately.
-   - If the bridge reports `bridge_offline` or `bridge_compile_failed`, call `unity_open_mcp_read_compile_errors` (works offline via `Editor.log`).
-   - Run `unity_open_mcp_apply_fix` with `dry_run: true` before applying automated fixes.
-3. **Compile, Playtest & Test Execution:**
-   - Run `unity_open_mcp_compile_check` and `unity_open_mcp_regression_check` before marking any slice `DONE`.
-   - Use `unity_open_mcp_execute_menu`, `unity_open_mcp_invoke_method`, `unity_open_mcp_execute_csharp`, and `unity_senses_pull_events` (and `unity_senses_run_tests`) for live Playtest & EditMode/PlayMode test verification.
-   - **Concurrency Rule:** Run **one** test/playtest session at a time; never launch a second Unity Editor instance for the same project (Unity enforces a per-project lock).
+## 3. Verification, Safe Mutation & Playtest Workflow
+1. **Ground every API before writing C# (no invented APIs):**
+   - Read `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt`, and the surrounding code.
+   - When the engine bridge can introspect, use it (`PLAYTEST` or `unity command --query`) to confirm a member exists on the installed type. Otherwise read the package source under `Library/PackageCache/`.
+2. **Safe scene and asset edits (`EDIT_ASSET`):**
+   - Prefer typed engine edits; **never manually edit an open or dirty `.unity` / `.prefab` YAML** on disk while the Editor is open.
+   - Every asset keeps its paired `.meta` file.
+   - One writer at a time. Save or close a prefab stage before another worker edits it.
+3. **Compile, playtest, and tests:**
+   - `COMPILE` with 0 errors before marking any slice `DONE`.
+   - `TEST` for EditMode and PlayMode; `PLAYTEST` for the regression pass.
+   - **Concurrency rule:** one test or playtest session at a time. Never launch a second Unity Editor for the same project (Unity holds a per-project lock).
 
 ---
 
 ## 4. Unity Game UI / HUD Gate (`uGUI` / `UI Toolkit`)
 1. **`Active` vs `Auto` UI Rule:**
-   - **`Active` Mode:** Follow `Art_Direction.md` and pass the **3-Concept Visual Gate** (3 PNG concepts + non-designer visual questions) before implementing menus, HUDs, inventory screens, or dialogue overlays.
-   - **`Auto` Mode (`Full Bypass in Auto`):** Create the Pre-Auto Checkpoint first, then implement UI directly using `Art_Direction.md` + `antislop` clarity/contrast principles and verify in PlayMode.
+   - **`Active` Mode:** Follow `Art_Direction.md` and pass the `HUMAN_GATE` (3 visual concepts + non-designer questions) before implementing menus, HUDs, inventory screens, or dialogue overlays.
+   - **`Auto` Mode (`Full Bypass in Auto`):** Run `CHECKPOINT` first, then implement UI directly from `Art_Direction.md` plus the anti-slop clarity and contrast rules, and verify in PlayMode.
 2. **Unity-Specific UI Rules (Instead of Web HTML/CSS):**
-   - Configure `CanvasScaler` (`Scale With Screen Size`) or responsive `UI Toolkit` USS flex/grid rules plus Safe Area handling across `16:9` Desktop and target mobile ratios.
-   - Ensure crisp text legibility (TextMeshPro / USS font scaling), clear keyboard/gamepad/pointer focus states, and zero AI slop clutter.
-   - Verify live in PlayMode via `unity-open-mcp` playtest & visual capture.
+   - Configure `CanvasScaler` (`Scale With Screen Size`) or responsive `UI Toolkit` USS flex/grid rules plus safe-area handling across `16:9` desktop and the target mobile ratios.
+   - Keep text legible (TextMeshPro / USS font scaling), with clear keyboard, gamepad, and pointer focus states, and zero AI slop clutter.
+   - Verify live in PlayMode with `PLAYTEST` and a capture.
 
 ---
 
 ## 5. `Active` vs `Auto` Execution Pace (Unity)
 1. **`Active` Mode (Co-Dev with Human):**
-   - Use for **3-Concept UI Gate**, **Game Feel / Juice tuning** (physics feel, camera damping, combat pacing), and **Scene/Level composition**.
-   - Loop: AI tunes C#/ScriptableObjects via `unity-open-mcp` -> PlayMode test -> human playtests & refines live.
+   - Use for the **3-Concept UI Gate**, **Game Feel / Juice tuning** (physics feel, camera damping, combat pacing), and **Scene/Level composition**.
+   - Loop: the agent tunes C# and ScriptableObjects, then `PLAYTEST`, then the human plays and refines live.
 2. **`Auto` Mode (Full Auto / Overnight):**
-   - **Mandatory Pre-Auto Checkpoint FIRST:** Create a Git commit checkpoint AND call `unity_open_mcp_checkpoint_create` before any Auto edits.
-   - **Parallel Code, Serial Editor:** In `Indie` mode, Tier 3 Swarm (`workspace: "share"`) may edit separate `Core/` Pure C# & EditMode test files; Tier 2 Lead merges and runs **serial** `unity-open-mcp` (`compile_check`, scene/prefab/UI mutations with `paths_hint`, `unity_senses_run_tests`, `regression_check`) on the single Unity Editor instance.
-   - Stop on 3 failed retries / 15 steps and log the checkpoint ref + `First Thing for Human to Playtest` in `MORNING_REPORT.md`.
+   - **Mandatory pre-auto `CHECKPOINT` FIRST:** commit a Git checkpoint on the feature branch before any Auto edits. Save open scenes first.
+   - **Parallel Code, Serial Editor:** in `Indie` mode, Tier 3 workers (`SPAWN_WORKER` + `WORKSPACE`) may edit separate `Core/` pure C# files and EditMode tests. Tier 2 lands the slices and runs the **serial** engine operations (`COMPILE`, `EDIT_ASSET`, `TEST`, `PLAYTEST`) on the single Unity Editor instance.
+   - Stop after 3 failed retries or 15 steps. Log the checkpoint ref and the `First Thing for Human to Playtest` in `MORNING_REPORT.md`.

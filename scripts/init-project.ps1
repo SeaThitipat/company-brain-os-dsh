@@ -1,15 +1,37 @@
 param(
   [ValidateSet('web', 'game-roblox', 'game-unity', 'mcu', 'research', 'all')]
   [string]$Type = 'all',
+  [ValidateSet('dsh', 'opencode')]
+  [string]$Harness = 'dsh',
   [string]$Target = '.',
-  [switch]$UpdateCore
+  [switch]$UpdateCore,
+  [switch]$AllowPreview,
+  [switch]$NoRootShim,
+  [switch]$SkipCheck
 )
 
 $ErrorActionPreference = 'Stop'
-$templateRoot = Split-Path -Parent $PSScriptRoot
-$sourceBrain = Join-Path $templateRoot 'Brain~'
+
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$sourceBrain = Join-Path $repoRoot 'Brain~'
+$harnessDir = Join-Path $repoRoot 'harness'
+$harnessFile = Join-Path $harnessDir ($Harness + '.md')
 $resolvedTarget = (Resolve-Path $Target).Path
 $destBrain = Join-Path $resolvedTarget 'Brain~'
+
+if (-not (Test-Path $sourceBrain)) { throw "Brain~ template not found: $sourceBrain" }
+if (-not (Test-Path $harnessFile)) { throw "Harness file not found: $harnessFile. Add harness/$Harness.md first." }
+
+function Get-FrontmatterValue([string]$Path, [string]$Key) {
+  $line = Select-String -Path $Path -Pattern ('^' + [regex]::Escape($Key) + ':\s*(.+)$') | Select-Object -First 1
+  if ($null -eq $line) { return $null }
+  return $line.Matches[0].Groups[1].Value.Trim()
+}
+
+$status = Get-FrontmatterValue $harnessFile 'status'
+if ($status -eq 'preview' -and -not $AllowPreview) {
+  throw "Harness '$Harness' has status 'preview'. Finish harness/$Harness.md first, or pass -AllowPreview."
+}
 
 function Remove-PlaybookAndDept([string]$brainRoot, [string]$playbook, [string]$dept) {
   $deptDir = Join-Path $brainRoot '01_Project\Departments'
@@ -56,12 +78,48 @@ function Prune-BrainByType([string]$brainRoot, [string]$projectType) {
   }
 }
 
+function Install-Harness([string]$brainRoot) {
+  $rulesDir = Join-Path $brainRoot '00_Company_Rules'
+  Copy-Item -Path $harnessFile -Destination (Join-Path $rulesDir 'HARNESS.md') -Force
+}
+
+function Write-RootShim([string]$root) {
+  $shimPath = Join-Path $root 'AGENTS.md'
+  $marker = 'company-brain-os'
+  $shim = @'
+<!-- company-brain-os -->
+# Company Brain OS
+
+This project runs on Company Brain OS. Before you act:
+
+1. Read `Brain~/AGENTS.md`.
+2. Read `Brain~/00_Company_Rules/HARNESS.md` for your harness operations.
+3. Take the seat the task needs. Default: Tier 1 Director.
+
+Never guess a tool name. If an operation is missing, stop and report it.
+'@
+  if (Test-Path $shimPath) {
+    $existing = Get-Content -Path $shimPath -Raw
+    if ($existing -notmatch [regex]::Escape($marker)) {
+      Write-Warning "AGENTS.md already exists and was not written by Company Brain OS. Left unchanged."
+      return
+    }
+  }
+  Set-Content -Path $shimPath -Value $shim -NoNewline
+}
+
+function Invoke-HarnessCheck([string]$root) {
+  if ($SkipCheck) { return }
+  & (Join-Path $PSScriptRoot 'check-harness.ps1') -RepoRoot $repoRoot -ProjectRoot $root
+  if ($LASTEXITCODE -ne 0) { throw 'Harness check failed. Fix the reported items before installing.' }
+}
+
 if ($UpdateCore) {
   if (-not (Test-Path $destBrain)) {
     throw "Destination '$destBrain' does not exist. Run without -UpdateCore for a fresh install."
   }
 
-  $stageDir = Join-Path ([System.IO.Path]::GetTempPath()) ("brain-stage-" + [System.Guid]::NewGuid().ToString('N'))
+  $stageDir = Join-Path ([System.IO.Path]::GetTempPath()) ('brain-stage-' + [System.Guid]::NewGuid().ToString('N'))
   try {
     Copy-Item -Path $sourceBrain -Destination $stageDir -Recurse -Force
     Prune-BrainByType -brainRoot $stageDir -projectType $Type
@@ -75,6 +133,8 @@ if ($UpdateCore) {
       }
       Copy-Item -Path (Join-Path $stageDir $syncFolder) -Destination $destFolder -Recurse -Force
     }
+
+    Install-Harness -brainRoot $destBrain
   }
   finally {
     if (Test-Path $stageDir) {
@@ -82,8 +142,11 @@ if ($UpdateCore) {
     }
   }
 
-  Write-Host "Synced Brain~ core ($Type) at: $destBrain"
-  Write-Host "Preserved: 01_Project/, 02_Tasks/, 03_Reports/, 04_Logs/, 05_Diagrams/."
+  if (-not $NoRootShim) { Write-RootShim -root $resolvedTarget }
+  Invoke-HarnessCheck -root $resolvedTarget
+
+  Write-Host "Synced Brain~ core ($Type, harness: $Harness) at: $destBrain"
+  Write-Host 'Preserved: 01_Project/, 02_Tasks/, 03_Reports/, 04_Logs/, 05_Diagrams/.'
   exit 0
 }
 
@@ -93,6 +156,10 @@ if (Test-Path $destBrain) {
 
 Copy-Item -Path $sourceBrain -Destination $destBrain -Recurse -Force
 Prune-BrainByType -brainRoot $destBrain -projectType $Type
+Install-Harness -brainRoot $destBrain
+if (-not $NoRootShim) { Write-RootShim -root $resolvedTarget }
+Invoke-HarnessCheck -root $resolvedTarget
 
-Write-Host "Initialized Brain~ ($Type) at: $destBrain"
-Write-Host "Next: Fill Brain~/01_Project/Overview.md and Brain~/01_Project/PROJECT_STACK.md."
+Write-Host "Initialized Brain~ ($Type, harness: $Harness) at: $destBrain"
+Write-Host "Harness binding: $(Join-Path $destBrain '00_Company_Rules\HARNESS.md')"
+Write-Host 'Next: fill Brain~/01_Project/Overview.md and Brain~/01_Project/PROJECT_STACK.md.'

@@ -3,7 +3,7 @@
 > Governed by `00_Company_Rules/Playbooks/GAME_ROBLOX_PLAYBOOK.md` and `01_Project/Departments/Art_Direction.md`.
 
 ## 1. Project Setup & Sync Contract (Mandatory Rojo)
-- **Sync Mode:** `Rojo (Mandatory for .luau code)` + `Roblox_Studio MCP (Playtest, Console, Screen Capture, 3D Scene)`
+- **Sync Mode:** `Rojo` (mandatory for `.luau` code) + the engine bridge for `PLAYTEST`, `TEST`, and `EDIT_ASSET` (see `HARNESS.md`)
 - **Rojo Config:** `default.project.json`
 - **Package Manager:** `<Wally (wally.toml) | None>`
 - **Studio Place File:** `<places/main.rbxl>`

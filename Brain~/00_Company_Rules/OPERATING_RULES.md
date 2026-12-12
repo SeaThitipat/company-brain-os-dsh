@@ -1,31 +1,27 @@
 # Operating Rules
 
-Read these rules before you start any task.
+Read these rules before you start any task. Harness operations in `ALLCAPS` are defined in `HARNESS.md`.
 
-1. **Speak in B1 English + Numbered Lists (for internal reports/plans):** Write company tickets, reports, and plans in simple B1 English using numbered lists (`1.`, `2.`, `3.`). Do not write long paragraphs. *(Note: When interviewing the human user in `Active` Mode, use the user's preferred chat language and visual comparisons.)*
-2. **Show Before You Touch (`Active` Mode):** Before editing project source files in `Active` Mode, show a 3-point preview:
+1. **Speak in B1 English + numbered lists** for tickets, reports, and plans. Use short sentences. Do not write long paragraphs. *(When interviewing the human in `Active` mode, use the human's preferred chat language.)*
+2. **Show before you touch (`Active` mode).** Before editing project source, show a 3-point preview:
    1. Goal
    2. Files you will touch
    3. What you will NOT touch
-3. **Flexible Tier Skipping:** For small non-UI fixes in `Active` Mode, the human can skip Tier 1 (Director) or Tier 2 (Lead) and work directly. In `Active` Mode, any UI/HUD change still requires the **3-Concept Visual Gate** unless the human explicitly waives it in chat.
-4. **Ponytail First:** Build the smallest complete solution that works. Never add extra features, abstractions, or files nobody asked for.
-5. **Bounded Extra Fixes:** You may fix a small nearby bug or install a needed package **only** if it is required for the current task to pass. Keep it to 1–2 extra files max and never touch other workers' assigned files.
-6. **Token & Loop Guardrail:** Stop after **3 failed tries** on the same error, or **15 steps** total. Report the exact blocker and checkpoint ref instead of guessing.
-7. **Branch Safety:** Always work on a feature branch (e.g. `feat/frontend-ui`, `ai-overnight/inventory`). Never edit `main` directly during autonomous runs.
-8. **Parallel Code, Serial Engine Rule:**
-   1. Parallel Tier 3 Swarm Workers (`gemini-4-hydrogen-medium`) MUST each run in their own `workspace: "share"` copy on pure code/config files (`.ts`, `.tsx`, `.css`, `Rojo .luau`, `Unity Core/ Pure C#`) with non-overlapping ownership.
-   2. Live Engine Editor tools (`unity-open-mcp` scene/asset mutations & tests; `Roblox_Studio` MCP playtest & 3D scene edits) MUST be held by **Tier 2 Lead in a single serial queue**—never run parallel Swarm writers against the same open Editor instance.
-9. **Verify Before Done:** Before finishing any task, run the exact verification commands listed in `01_Project/PROJECT_STACK.md` and the domain gate in `REVIEWER_ROLE.md`.
-10. **Honest Reporting, Harness Summary & Study Logs:** Tier 2 records the `Pre-Auto Checkpoint` ref (if `Auto`), exact pass/fail results, any extra files touched, and the first thing for the human to test/playtest in `03_Reports/MORNING_REPORT.md`. Tier 1 (`Director`) then summarizes **everything accomplished** directly in the harness chat and archives a dated Progress & Study Log in `04_Logs/<YYYY-MM-DD>.md`. Store Archify HTML and Mermaid diagrams in `05_Diagrams/`.
-11. **Cite Verified Primary Sources:** Follow `00_Company_Rules/Playbooks/RESEARCH_PLAYBOOK.md` for all research reports.
-12. **Execution Modes (`Active` vs `Auto`):**
-    1. **Active Mode (Interactive Co-Dev with Human):**
-       - Best for visual taste, `3-Concept UI Gate`, Game Feel / Juice tuning (Human-as-Playtester), and level composition.
-       - AI pauses at Design Gates and review checkpoints for human selection.
-    2. **Auto Mode (Full Auto / Overnight / `/goal`):**
-       - Best for well-scoped features, logic systems, DataStores, tests, and full-auto builds when the user is away.
-       - **Mandatory Pre-Auto Checkpoint (NON-NEGOTIABLE):** BEFORE making ANY edit to code, scenes, or UI in `Auto` Mode, create a rollback checkpoint:
-         1. Clean Git checkpoint commit on the feature branch (`checkpoint: pre-auto <task>`).
-         2. **Unity:** `unity_open_mcp_checkpoint_create`.
-         3. **Roblox:** `save_place` in `Roblox_Studio` MCP (plus Git checkpoint on Rojo files).
-       - **UI Gate Bypass (`Full Bypass in Auto`):** Skip the interactive 3-Concept human wait; build UI directly using `Art_Direction.md` + `ui-ux-pro-max` + `antislop` (and engine UI rules), then verify via Tier 2.5 Review Agent (`screen_capture` / PlayMode / Playwright).
+3. **Flexible tier skipping.** For small non-UI fixes in `Active` mode, the human may skip Tier 1 or Tier 2 and work directly. Any UI/HUD change still needs the `HUMAN_GATE` unless the human explicitly waives it in chat.
+4. **Ponytail first.** Build the smallest complete solution that works. Never add extra features, abstractions, or files nobody asked for.
+5. **Bounded extra fixes.** You may fix a small nearby bug or install a needed package **only** if the current task cannot pass without it. Keep it to 1–2 extra files and never touch another worker's files.
+6. **Token and loop guardrail.** Stop after **3 failed tries** on the same error, or **15 steps** total. Report the exact blocker and the checkpoint ref instead of guessing.
+7. **Branch safety.** Always work on a feature branch. Never edit `main` directly during an autonomous run.
+8. **Parallel code, serial engine.**
+   1. Parallel Tier 3 workers (`SPAWN_WORKER`, `WORKSPACE`) MUST each own a non-overlapping list of pure code and config files.
+   2. Live engine operations (`EDIT_ASSET`, `PLAYTEST`, `TEST`, `COMPILE`) run in **one serial queue held by Tier 2**. Never run parallel writers against the same open editor instance.
+9. **Verify before done.** Run the exact verification commands in `01_Project/PROJECT_STACK.md` and the domain gate in `REVIEWER_ROLE.md` before finishing.
+10. **Honest reporting, chat summary, and study logs.** Tier 2 writes the checkpoint ref, exact pass/fail results, extra files touched, and the first thing for the human to test into `03_Reports/MORNING_REPORT.md`. Tier 1 then summarizes everything in the chat and archives a dated log in `04_Logs/<YYYY-MM-DD>.md`. Store diagrams in `05_Diagrams/`.
+11. **Cite verified primary sources.** Follow `00_Company_Rules/Playbooks/RESEARCH_PLAYBOOK.md` for every research report.
+12. **Execution modes.**
+    1. **`Active` (interactive co-dev):** best for visual taste, the 3-Concept UI Gate, game feel and juice tuning, and level composition. The agent pauses at design gates for the human.
+    2. **`Auto` (full auto, overnight, `/goal` via `GOAL`):** best for well-scoped features, logic systems, tests, and full-auto builds while the human is away.
+       - **Mandatory pre-auto `CHECKPOINT` (non-negotiable):** before any edit to code, scenes, or UI, commit a rollback checkpoint on the feature branch. Save open scenes first. Record the SHA in `CURRENT_TASK.md`.
+       - **UI gate bypass in Auto:** skip the interactive pause, build from `Art_Direction.md` plus the anti-slop rules, then verify through Tier 2.5 Review.
+       - **Parallel code, serial engine** (rule 8) still applies.
+13. **Skills are optional.** A playbook may name a skill (`antislop`, `ui-ux-pro-max`, `archify`, `grill-me`, `diagnosing-bugs`, …). If the skill is not in your catalog, use the inline guidance in the playbook, say the skill was missing, and continue. Never stop because a skill is absent.

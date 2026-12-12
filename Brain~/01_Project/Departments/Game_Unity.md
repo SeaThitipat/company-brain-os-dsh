@@ -5,7 +5,7 @@
 ## 1. Selected Architecture & Build Profile
 - **Architecture Mode:** `<Indie | Jam>`
   - `Indie`: 3-Layer (`Core` Pure C# + `Data` ScriptableObjects + `Runtime` Thin MonoBehaviours) + `.asmdef` + EditMode/PlayMode Tests
-  - `Jam`: Lightweight MonoBehaviour-First (1–3 day rapid prototype) + `unity-open-mcp` compile & playtest gate
+  - `Jam`: Lightweight MonoBehaviour-First (1–3 day rapid prototype) + the `COMPILE` and `PLAYTEST` gate
 - **Unity Version & Render Pipeline:** `<e.g. Unity 6000.x | URP 2D | URP 3D>`
 - **UI Framework:** `<uGUI (Canvas + TextMeshPro) | UI Toolkit>`
 - **Input Package:** `<New Input System | Legacy Input>`
@@ -17,7 +17,7 @@
 - `Assets/_Game/UI/` (`Game.UI.asmdef` — HUD/menus; must pass 3-Concept Visual Gate)
 - `Assets/_Game/Tests/Editor/` & `Assets/_Game/Tests/PlayMode/`
 
-## 3. `unity-open-mcp` Verification Targets
-1. **Compile Gate:** `unity_open_mcp_compile_check` (`0` errors, `0` critical warnings)
-2. **Test Gate:** EditMode / PlayMode NUnit tests via `unity_senses_run_tests` (one run at a time)
-3. **Playtest & Regression Gate:** `unity_open_mcp_regression_check` + PlayMode execution via `unity-open-mcp`
+## 3. Verification Targets
+1. **Compile gate:** `COMPILE` (`0` errors, `0` critical warnings)
+2. **Test gate:** `TEST` for EditMode and PlayMode (one run at a time)
+3. **Playtest and regression gate:** `PLAYTEST` (see `HARNESS.md`)
