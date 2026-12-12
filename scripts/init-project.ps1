@@ -7,6 +7,7 @@ param(
   [switch]$UpdateCore,
   [switch]$AllowPreview,
   [switch]$NoRootShim,
+  [switch]$NoSkills,
   [switch]$SkipCheck
 )
 
@@ -85,19 +86,10 @@ function Install-Harness([string]$brainRoot) {
 
 function Write-RootShim([string]$root) {
   $shimPath = Join-Path $root 'AGENTS.md'
+  $templatePath = Join-Path $repoRoot 'templates\root-AGENTS.md'
   $marker = 'company-brain-os'
-  $shim = @'
-<!-- company-brain-os -->
-# Company Brain OS
-
-This project runs on Company Brain OS. Before you act:
-
-1. Read `Brain~/AGENTS.md`.
-2. Read `Brain~/00_Company_Rules/HARNESS.md` for your harness operations.
-3. Take the seat the task needs. Default: Tier 1 Director.
-
-Never guess a tool name. If an operation is missing, stop and report it.
-'@
+  if (-not (Test-Path $templatePath)) { throw "Root shim template not found: $templatePath" }
+  $shim = Get-Content -Path $templatePath -Raw
   if (Test-Path $shimPath) {
     $existing = Get-Content -Path $shimPath -Raw
     if ($existing -notmatch [regex]::Escape($marker)) {
@@ -106,6 +98,24 @@ Never guess a tool name. If an operation is missing, stop and report it.
     }
   }
   Set-Content -Path $shimPath -Value $shim -NoNewline
+}
+
+function Install-Skills([string]$root) {
+  if ($NoSkills) { return }
+  $sourceSkills = Join-Path $repoRoot 'templates\skills'
+  if (-not (Test-Path $sourceSkills)) { return }
+  $destSkills = Join-Path $root '.agents\skills'
+  New-Item -ItemType Directory -Path $destSkills -Force | Out-Null
+  Get-ChildItem $sourceSkills -Directory | ForEach-Object {
+    $dest = Join-Path $destSkills $_.Name
+    if (Test-Path $dest) {
+      Write-Host "Skill already present, kept: $($_.Name)"
+    }
+    else {
+      Copy-Item -Path $_.FullName -Destination $dest -Recurse -Force
+      Write-Host "Skill installed: $($_.Name)"
+    }
+  }
 }
 
 function Invoke-HarnessCheck([string]$root) {
@@ -143,6 +153,7 @@ if ($UpdateCore) {
   }
 
   if (-not $NoRootShim) { Write-RootShim -root $resolvedTarget }
+  Install-Skills -root $resolvedTarget
   Invoke-HarnessCheck -root $resolvedTarget
 
   Write-Host "Synced Brain~ core ($Type, harness: $Harness) at: $destBrain"
@@ -158,6 +169,7 @@ Copy-Item -Path $sourceBrain -Destination $destBrain -Recurse -Force
 Prune-BrainByType -brainRoot $destBrain -projectType $Type
 Install-Harness -brainRoot $destBrain
 if (-not $NoRootShim) { Write-RootShim -root $resolvedTarget }
+Install-Skills -root $resolvedTarget
 Invoke-HarnessCheck -root $resolvedTarget
 
 Write-Host "Initialized Brain~ ($Type, harness: $Harness) at: $destBrain"

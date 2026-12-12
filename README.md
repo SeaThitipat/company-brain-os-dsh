@@ -41,7 +41,8 @@ The installer:
 2. Prunes playbooks, department templates, and tools that do not apply to `-Type`.
 3. Installs `harness/<name>.md` as `Brain~/00_Company_Rules/HARNESS.md`.
 4. Writes a small root `AGENTS.md` shim so the harness auto-loads the protocol. An existing `AGENTS.md` that this installer did not write is **left unchanged**.
-5. Runs `scripts/check-harness.ps1` and stops on any missing operation or leftover harness-specific text.
+5. Copies the bundled optional skills into `<current-dir>\.agents\skills\` and never overwrites an existing skill.
+6. Runs `scripts/check-harness.ps1` and stops on any missing operation or leftover harness-specific text.
 
 Useful switches:
 
@@ -49,6 +50,7 @@ Useful switches:
 | :--- | :--- |
 | `-UpdateCore` | Sync `AGENTS.md`, `00_Company_Rules/`, `06_Tools/`, and `HARNESS.md` into an existing install. Keeps `01_Project/`, `02_Tasks/`, `03_Reports/`, `04_Logs/`, `05_Diagrams/`. |
 | `-NoRootShim` | Do not write the root `AGENTS.md`. |
+| `-NoSkills` | Do not copy the bundled optional skills. |
 | `-AllowPreview` | Install a `preview` harness. |
 | `-SkipCheck` | Skip the harness check (not recommended). |
 
@@ -78,6 +80,9 @@ Brain~/
   02_Tasks/ 03_Reports/ 04_Logs/ 05_Diagrams/ 06_Tools/
 harness/
   dsh.md  opencode.md  README.md
+templates/
+  root-AGENTS.md             root shim written by the installer
+  skills/                    bundled optional skills + LICENSE + ATTRIBUTION
 scripts/
   init-project.ps1  check-harness.ps1
 ```
@@ -147,3 +152,5 @@ Run it before every push. That check is what keeps future edits from breaking on
 ## Credit
 
 Original concept and Antigravity edition: [SeaThitipat/company-brain-os](https://github.com/SeaThitipat/company-brain-os).
+
+Bundled optional skills (`grill-me`, `grilling`, `diagnosing-bugs`): [mattpocock/skills](https://github.com/mattpocock/skills), MIT License, Copyright (c) 2026 Matt Pocock. See `templates/skills/LICENSE` and `templates/skills/ATTRIBUTION.md`.
